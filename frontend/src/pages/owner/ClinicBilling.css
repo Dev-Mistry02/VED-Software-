@@ -1,0 +1,135 @@
+.owner-shell-workspace .clinic-billing-page .billing-refresh-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-refresh-button:hover:not(:disabled) {
+  border-color: #a9d8b2;
+  background: #f0f7ef;
+  color: var(--settings-primary);
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-refresh-button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-invoice-item {
+  grid-template-columns: minmax(150px, 1.1fr) minmax(110px, .75fr) minmax(190px, 1.2fr) auto;
+  row-gap: 10px;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-invoice-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-invoice-item > span:nth-child(3) {
+  display: grid;
+  gap: 4px;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-invoice-item > span:nth-child(3) small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-invoice-item .appointment-status {
+  width: fit-content;
+  justify-self: start;
+}
+
+.owner-shell-workspace .clinic-billing-page .appointment-status.status-refunded,
+.owner-shell-workspace .clinic-billing-page .appointment-status.status-cancelled {
+  border-color: #efb4ae;
+  background: #fff5f4;
+  color: #9c2525;
+}
+
+.owner-shell-workspace .clinic-billing-page .appointment-status.status-unpaid,
+.owner-shell-workspace .clinic-billing-page .appointment-status.status-partially-paid {
+  border-color: #f0ddb0;
+  background: #fff9e9;
+  color: #805c0a;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-line-item {
+  grid-template-columns: minmax(0, 1.6fr) minmax(90px, .6fr) minmax(120px, .9fr) 40px;
+  align-items: end;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-remove-item {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-remove-item:hover {
+  border-color: #efb4ae;
+  background: #fff5f4;
+  color: #9c2525;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-add-item {
+  display: inline-flex;
+  min-height: 37px;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #c8e7cb;
+  border-radius: 7px;
+  background: #edf7ed;
+  color: var(--settings-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.owner-shell-workspace .clinic-billing-page .billing-add-item:hover {
+  border-color: #a9d8b2;
+  background: #e4f3e4;
+}
+
+@media (max-width: 700px) {
+  .owner-shell-workspace .clinic-billing-page .billing-invoice-item {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .owner-shell-workspace .clinic-billing-page .billing-invoice-actions {
+    grid-column: auto;
+    justify-content: flex-start;
+  }
+
+  .owner-shell-workspace .clinic-billing-page .billing-line-item {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: end;
+  }
+
+  .owner-shell-workspace .clinic-billing-page .billing-line-item label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .owner-shell-workspace .clinic-billing-page .billing-line-item label:nth-child(3) {
+    grid-column: 1;
+  }
+}

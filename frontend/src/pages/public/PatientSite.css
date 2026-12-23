@@ -1,0 +1,183 @@
+.patient-site {
+  --patient-green: #176443;
+  --patient-green-dark: #123d2e;
+  --patient-green-soft: #edf5ef;
+  --patient-ink: #1d2b24;
+  --patient-muted: #68756e;
+  --patient-border: #e3ebe5;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  color: var(--patient-ink);
+  font-family: "DM Sans", sans-serif;
+}
+.patient-site-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 78px;
+  padding: 0 max(5.5vw, 24px);
+  border-bottom: 1px solid rgba(226, 234, 228, .8);
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(14px);
+}
+.patient-site-brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; color: var(--patient-ink); }
+.patient-site-logo { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: var(--patient-green); color: #fff; font: 800 13px/1 "Manrope", sans-serif; letter-spacing: .4px; }
+.patient-site-brand > span:last-child { display: grid; gap: 4px; }
+.patient-site-brand strong { font: 750 15px/1.1 "Manrope", sans-serif; }
+.patient-site-brand small { color: var(--patient-muted); font-size: 8px; font-weight: 700; letter-spacing: 1.15px; }
+.patient-site-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
+.patient-site-nav a { color: #536159; font-size: 12px; font-weight: 550; }
+.patient-site-nav a:hover, .patient-site-text-link:hover { color: var(--patient-green); }
+.patient-site-header-cta, .patient-site-primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 8px; background: var(--patient-green); color: #fff; font-size: 11px; font-weight: 650; transition: background .18s, transform .18s; }
+.patient-site-header-cta { min-height: 40px; padding: 0 15px; }
+.patient-site-header-cta:hover, .patient-site-primary-button:hover { transform: translateY(-1px); background: #105437; }
+.patient-site-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); align-items: center; gap: 5vw; min-height: 560px; padding: 72px max(8vw, 28px) 76px; background: linear-gradient(112deg, #f8fbf8 0%, #f3f8f3 51%, #edf5ef 100%); }
+.patient-site-hero-copy { position: relative; z-index: 2; max-width: 610px; }
+.patient-site-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--patient-green); font-size: 9px; font-weight: 750; letter-spacing: 1.45px; }
+.patient-site-eyebrow > span { width: 7px; height: 7px; border-radius: 50%; background: #80ae78; box-shadow: 0 0 0 4px rgba(128,174,120,.13); }
+.patient-site-hero h1 { max-width: 620px; margin: 20px 0 16px; color: var(--patient-green-dark); font: 650 clamp(42px, 5.2vw, 68px)/1.07 "Manrope", sans-serif; letter-spacing: -3.4px; }
+.patient-site-hero h1 em { color: #3a8a62; font-style: normal; }
+.patient-site-hero-copy > p { max-width: 490px; margin: 0; color: #627068; font-size: 15px; line-height: 1.75; }
+.patient-site-hero-actions { display: flex; align-items: center; gap: 23px; margin-top: 28px; }
+.patient-site-hero-actions .patient-site-primary-button { min-height: 47px; padding: 0 18px; }
+.patient-site-text-link { color: #506159; font-size: 11px; font-weight: 650; }
+.patient-site-text-link span { padding-left: 5px; }
+.patient-site-hero-points { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 28px; }
+.patient-site-hero-points span { display: inline-flex; align-items: center; gap: 6px; color: #65756a; font-size: 10px; }
+.patient-site-hero-points svg { color: #39855a; }
+.patient-site-hero-art { position: relative; display: grid; min-height: 380px; place-items: center; }
+.patient-site-art-orbit { position: absolute; width: min(390px, 80%); aspect-ratio: 1; border: 1px solid rgba(70, 131, 92, .1); border-radius: 50%; }
+.patient-site-art-orbit-one { transform: scale(1.16); }
+.patient-site-art-orbit-two { transform: scale(.88); }
+.patient-site-appointment-card { position: relative; z-index: 1; width: min(360px, 85%); padding: 24px; border: 1px solid rgba(226,236,227,.95); border-radius: 18px; background: rgba(255,255,255,.96); box-shadow: 0 28px 75px rgba(41,81,54,.13); }
+.patient-site-appointment-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 27px; }
+.patient-site-art-icon { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 13px; background: #edf6ed; color: var(--patient-green); }
+.patient-site-art-status { display: flex; align-items: center; gap: 7px; color: #688275; font-size: 8px; font-weight: 750; letter-spacing: .85px; }
+.patient-site-art-status span { width: 6px; height: 6px; border-radius: 50%; background: #6ea678; }
+.patient-site-appointment-card > strong { color: var(--patient-ink); font: 650 19px/1.35 "Manrope", sans-serif; }
+.patient-site-appointment-card > p { margin: 8px 0 22px; color: var(--patient-muted); font-size: 11px; line-height: 1.65; }
+.patient-site-art-steps { display: flex; align-items: center; }
+.patient-site-art-steps span { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border: 1px solid #dfe9e0; border-radius: 50%; background: #fff; color: #819087; font-size: 9px; }
+.patient-site-art-steps span.complete { border-color: var(--patient-green); background: var(--patient-green); color: #fff; }
+.patient-site-art-steps i { height: 1px; flex: 1; background: #dfe9e0; }
+.patient-site-art-labels { display: flex; justify-content: space-between; margin-top: 8px; color: #718078; font-size: 8px; }
+.patient-site-art-decoration { position: absolute; z-index: 2; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid #e6eee6; border-radius: 15px; background: #fff; color: #47815c; box-shadow: 0 14px 35px rgba(41,81,54,.1); }
+.patient-site-art-decoration-one { top: 15%; right: 4%; }
+.patient-site-art-decoration-two { bottom: 14%; left: 2%; }
+.patient-site-trust-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px 62px; padding: 22px 24px; border-bottom: 1px solid #e9eee9; background: #fff; }
+.patient-site-trust-strip span { display: inline-flex; align-items: center; gap: 9px; color: #526258; font-size: 10px; font-weight: 550; }
+.patient-site-trust-strip svg { color: #57906a; }
+.patient-site-section { padding: 90px max(8vw, 28px); }
+.patient-site-section-intro { max-width: 620px; margin: 0 auto 37px; text-align: center; }
+.patient-site-section h2, .patient-site-contact h2 { margin: 12px 0; color: var(--patient-green-dark); font: 650 clamp(28px, 3vw, 38px)/1.2 "Manrope", sans-serif; letter-spacing: -1.2px; }
+.patient-site-section-intro p, .patient-site-visit-band > div:first-child p { margin: 0; color: var(--patient-muted); font-size: 12px; line-height: 1.8; }
+.patient-site-care-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1120px; margin: 0 auto; }
+.patient-site-care-card { position: relative; min-height: 220px; padding: 23px; border: 1px solid var(--patient-border); border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(33,71,45,.035); }
+.patient-site-care-icon { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 13px; background: #eff6ef; color: #43835a; }
+.patient-site-card-number { position: absolute; top: 27px; right: 23px; color: #b7c8ba; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.patient-site-care-card h3 { margin: 23px 0 8px; color: var(--patient-green-dark); font: 650 16px/1.3 "Manrope", sans-serif; }
+.patient-site-care-card p { margin: 0; color: var(--patient-muted); font-size: 11px; line-height: 1.75; }
+.patient-site-visit-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(250px, .9fr); align-items: center; gap: 50px; padding: 54px max(8vw, 28px); background: #f3f8f3; }
+.patient-site-visit-band > div:first-child { max-width: 560px; }
+.patient-site-visit-band h2 { margin: 12px 0 8px; color: var(--patient-green-dark); font: 650 clamp(25px, 3vw, 34px)/1.2 "Manrope", sans-serif; letter-spacing: -.8px; }
+.patient-site-visit-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.patient-site-visit-options span { display: flex; align-items: center; gap: 8px; color: #506258; font-size: 11px; }
+.patient-site-visit-options span svg { color: #46835a; }
+.patient-site-visit-options a { display: inline-flex; grid-column: 1 / -1; align-items: center; gap: 8px; margin-top: 7px; color: var(--patient-green); font-size: 11px; font-weight: 700; }
+.patient-site-booking { display: grid; grid-template-columns: minmax(0, .8fr) minmax(420px, 1.1fr); align-items: start; gap: 7vw; background: #fbfcfb; }
+.patient-site-booking-copy { max-width: 430px; padding-top: 17px; }
+.patient-site-booking-copy > p { color: var(--patient-muted); font-size: 12px; line-height: 1.8; }
+.patient-site-booking-note { display: flex; align-items: flex-start; gap: 11px; margin-top: 24px; padding: 14px; border: 1px solid #e3ede4; border-radius: 10px; background: #f3f8f3; color: #4a8058; }
+.patient-site-booking-note > span { display: grid; gap: 4px; }
+.patient-site-booking-note strong { color: #315a3b; font-size: 10px; }
+.patient-site-booking-note small { color: #65766a; font-size: 9px; line-height: 1.5; }
+.patient-site-booking-copy .patient-site-privacy-note { margin-top: 18px; color: #7a857e; font-size: 9px; }
+.patient-site-form { padding: 26px; border: 1px solid var(--patient-border); border-radius: 16px; background: #fff; box-shadow: 0 18px 48px rgba(33,71,45,.07); }
+.patient-site-form-heading { display: grid; gap: 7px; margin-bottom: 20px; }
+.patient-site-form-heading span { color: #548260; font-size: 8px; font-weight: 750; letter-spacing: 1.25px; }
+.patient-site-form-heading strong { color: var(--patient-green-dark); font: 650 18px/1.3 "Manrope", sans-serif; }
+.patient-site-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.patient-site-form-grid label { display: grid; gap: 7px; color: #46564c; font-size: 10px; font-weight: 600; }
+.patient-site-form-grid label > span { display: inline; color: #87918a; font-size: 9px; font-weight: 400; }
+.patient-site-form-grid .patient-site-field-wide { grid-column: 1 / -1; }
+.patient-site-form input:not([type="checkbox"]), .patient-site-form select { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid #dfe7e0; border-radius: 7px; outline: 0; background: #fff; color: #26372d; font: 400 11px "DM Sans", sans-serif; }
+.patient-site-form input:focus, .patient-site-form select:focus { border-color: #6a9d77; box-shadow: 0 0 0 3px rgba(76,139,92,.11); }
+.patient-site-consent { display: flex; align-items: flex-start; gap: 9px; margin-top: 17px; color: #59685e; font-size: 9px; line-height: 1.5; }
+.patient-site-consent input { width: 14px; height: 14px; flex: 0 0 auto; margin: 0; accent-color: var(--patient-green); }
+.patient-site-form-message { margin: 13px 0 0; font-size: 10px; line-height: 1.55; }
+.patient-site-form-message.error { color: #a63d3d; }
+.patient-site-form-message.success { color: #236a3d; }
+.patient-site-submit { width: 100%; min-height: 45px; margin-top: 16px; cursor: pointer; }
+.patient-site-submit:disabled { opacity: .7; cursor: wait; }
+.patient-site-contact { display: flex; align-items: flex-start; justify-content: space-between; gap: 45px; padding: 55px max(8vw, 28px); background: var(--patient-green-dark); color: #fff; }
+.patient-site-contact-heading { max-width: 330px; }
+.patient-site-contact .patient-site-eyebrow { color: #a9d1ad; }
+.patient-site-contact h2 { margin-bottom: 0; color: #fff; font-size: 27px; }
+.patient-site-contact-details { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 19px 35px; max-width: 620px; }
+.patient-site-contact-details > a, .patient-site-contact-details > div { display: flex; align-items: flex-start; gap: 10px; color: #c4d7ca; }
+.patient-site-contact-details > a:hover { color: #fff; }
+.patient-site-contact-details svg { flex: 0 0 auto; color: #a9d1ad; }
+.patient-site-contact-details span { display: grid; gap: 5px; min-width: 0; }
+.patient-site-contact-details small { color: #a9c2b0; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.patient-site-contact-details strong { overflow-wrap: anywhere; color: #fff; font-size: 10px; font-weight: 500; line-height: 1.55; }
+.patient-site-contact-loading { grid-column: 1 / -1; color: #d1dfd4; font-size: 10px; }
+.patient-site-notice { padding: 10px 20px; background: #fff4e4; color: #755320; text-align: center; font-size: 10px; }
+.patient-site-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 21px max(5.5vw, 24px); background: #0e3023; color: #a9c1b0; }
+.patient-site-footer .patient-site-brand { color: #fff; }
+.patient-site-footer .patient-site-logo { width: 35px; height: 35px; border-radius: 11px; background: #e7f3e7; color: var(--patient-green-dark); font-size: 11px; }
+.patient-site-footer .patient-site-brand strong { color: #fff; font-size: 12px; }
+.patient-site-footer .patient-site-brand small { color: #9ab5a1; font-size: 7px; }
+.patient-site-footer > span, .patient-site-footer > a:last-child { color: #a9c1b0; font-size: 9px; }
+.patient-site-footer > a:last-child { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 900px) {
+  .patient-site-hero { grid-template-columns: minmax(0, 1fr) minmax(270px, .8fr); gap: 20px; padding-right: 5vw; padding-left: 5vw; }
+  .patient-site-hero h1 { font-size: clamp(40px, 6vw, 58px); }
+  .patient-site-art-decoration-one { right: 0; }
+  .patient-site-care-grid { gap: 10px; }
+  .patient-site-care-card { padding: 19px; }
+  .patient-site-section { padding-right: 5vw; padding-left: 5vw; }
+  .patient-site-visit-band { padding-right: 5vw; padding-left: 5vw; }
+  .patient-site-booking { grid-template-columns: minmax(0, .8fr) minmax(360px, 1.2fr); gap: 30px; }
+  .patient-site-contact { padding-right: 5vw; padding-left: 5vw; }
+}
+@media (max-width: 680px) {
+  .patient-site-header { min-height: 66px; padding: 0 18px; }
+  .patient-site-nav { display: none; }
+  .patient-site-header-cta { min-height: 37px; padding: 0 10px; font-size: 9px; }
+  .patient-site-header-cta svg { width: 13px; }
+  .patient-site-logo { width: 37px; height: 37px; border-radius: 12px; }
+  .patient-site-brand strong { font-size: 13px; }
+  .patient-site-hero { grid-template-columns: 1fr; gap: 15px; padding: 63px 23px 48px; }
+  .patient-site-hero h1 { max-width: 470px; font-size: clamp(40px, 12vw, 57px); letter-spacing: -2.5px; }
+  .patient-site-hero-copy > p { font-size: 13px; }
+  .patient-site-hero-points { display: grid; gap: 9px; }
+  .patient-site-hero-art { min-height: 300px; }
+  .patient-site-appointment-card { width: min(330px, 84%); padding: 20px; }
+  .patient-site-art-orbit { width: min(315px, 85%); }
+  .patient-site-trust-strip { justify-content: flex-start; gap: 14px; padding: 19px 24px; }
+  .patient-site-trust-strip span { width: 100%; font-size: 10px; }
+  .patient-site-section { padding: 63px 22px; }
+  .patient-site-section-intro { margin-bottom: 25px; text-align: left; }
+  .patient-site-section h2, .patient-site-contact h2 { font-size: 30px; }
+  .patient-site-care-grid { grid-template-columns: 1fr; gap: 10px; }
+  .patient-site-care-card { min-height: auto; padding: 18px; }
+  .patient-site-care-card h3 { margin-top: 17px; }
+  .patient-site-visit-band { grid-template-columns: 1fr; gap: 22px; padding: 43px 23px; }
+  .patient-site-visit-options { gap: 12px 8px; }
+  .patient-site-booking { grid-template-columns: 1fr; gap: 24px; }
+  .patient-site-booking-copy { padding-top: 0; }
+  .patient-site-form { padding: 19px; }
+  .patient-site-form-grid { grid-template-columns: 1fr; }
+  .patient-site-form-grid .patient-site-field-wide { grid-column: auto; }
+  .patient-site-contact { display: grid; gap: 25px; padding: 43px 23px; }
+  .patient-site-contact-details { grid-template-columns: 1fr; gap: 17px; }
+  .patient-site-footer { align-items: flex-start; flex-direction: column; padding: 19px 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patient-site-header-cta, .patient-site-primary-button { transition: none; }
+}

@@ -1,0 +1,29 @@
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #e8eee8;
+  background: #0c1511;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --lime: #a9e877;
+  --muted: #8d9b91;
+  --panel: #142019;
+  --line: #293a2f;
+  --app-bg: #0c1511;
+  --surface: #111d16;
+  --surface-raised: #17251c;
+  --surface-hover: #1d2c22;
+  --text-primary: #e8eee8;
+  --text-secondary: #9aa79d;
+  --text-muted: #718077;
+  --accent: #a9e877;
+  --accent-strong: #80c957;
+  --success: #73cf91;
+  --warning: #e7b967;
+  --danger: #e58b83;
+  --border-subtle: rgba(159, 191, 166, 0.13);
+  --shadow-card: 0 16px 36px rgba(0, 0, 0, 0.16);
+}

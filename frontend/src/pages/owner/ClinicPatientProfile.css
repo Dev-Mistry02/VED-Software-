@@ -1,0 +1,148 @@
+.owner-shell-workspace .patient-profile-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin: 0 0 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.owner-shell-workspace .patient-profile-tabs button {
+  position: relative;
+  min-height: 42px;
+  flex: 0 0 auto;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px 7px 0 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.owner-shell-workspace .patient-profile-tabs button:hover {
+  background: #edf5e9;
+  color: var(--settings-primary);
+}
+
+.owner-shell-workspace .patient-profile-tabs button.active {
+  background: #edf5e9;
+  color: var(--settings-primary);
+  font-weight: 700;
+}
+
+.owner-shell-workspace .patient-profile-tabs button.active::after {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  background: var(--settings-primary);
+  content: "";
+}
+
+.owner-shell-workspace .patient-profile-details {
+  margin-top: 0;
+}
+
+.owner-shell-workspace .patient-profile-details dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.owner-shell-workspace .patient-detail {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #e5ece2;
+  border-radius: 9px;
+  background: #f9fbf7;
+}
+
+.owner-shell-workspace .patient-detail dt {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.owner-shell-workspace .patient-detail dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.owner-shell-workspace .patient-profile-tabs + .dashboard-section {
+  margin-top: 0;
+}
+
+.owner-shell-workspace .dashboard-heading > div > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--settings-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.owner-shell-workspace .dashboard-heading > div > a:hover {
+  color: #087a39;
+}
+
+.owner-shell-workspace .patient-record-list .recent-patients-list {
+  display: grid;
+}
+
+.owner-shell-workspace .patient-record-list .recent-patient-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.owner-shell-workspace .patient-record-list .recent-patient-item > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--settings-primary);
+}
+
+.owner-shell-workspace .patient-record-list .recent-patient-item > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.owner-shell-workspace .patient-record-list .recent-patient-item strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.owner-shell-workspace .patient-record-list .recent-patient-item span,
+.owner-shell-workspace .patient-record-list .recent-patient-item small {
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .owner-shell-workspace .patient-profile-details dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .owner-shell-workspace .patient-profile-details dl {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-shell-workspace .patient-profile-tabs button {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}

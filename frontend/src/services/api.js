@@ -1,9 +1,12 @@
 import axios from "axios";
 
+const apiBaseUrl =
+  import.meta.env.VITE_API_URL
+  ?? import.meta.env.VITE_API_BASE_URL
+  ?? (import.meta.env.PROD ? "https://ved-software-backend.onrender.com" : "");
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL
-    ?? import.meta.env.VITE_API_BASE_URL
-    ?? "",
+  baseURL: apiBaseUrl,
 });
 
 api.interceptors.response.use(

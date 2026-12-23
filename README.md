@@ -117,6 +117,26 @@ Configuration requires environment variables:
    - Frontend: `npm run dev` in the frontend directory
 4. Open `http://localhost:5173`. On the first run, enter the clinic details shown on the dashboard to create the clinic branch; the dashboard loads after setup.
 
+## Render Deployment
+
+Configure the backend service on Render with:
+
+```env
+NODE_ENV=production
+MONGODB_URI=<your MongoDB connection string>
+FRONTEND_ORIGIN=<your deployed frontend origin>
+```
+
+Set `FRONTEND_ORIGIN` to the exact frontend URL, for example `https://your-app.vercel.app`, without a trailing slash.
+
+Configure the frontend deployment with:
+
+```env
+VITE_API_URL=https://ved-software-backend.onrender.com
+```
+
+Vite environment variables are included at build time, so rebuild the frontend after changing `VITE_API_URL`.
+
 Clinic setup is available only until an active branch exists. If the database contains multiple clinic workspaces but no active branch, have an administrator configure the branch rather than creating another workspace.
 
 To remove retired gym/auth data from an existing database, back it up and stop the backend first. From the backend directory, run `npm run db:drop-retired-feature-data -- --confirm`. This drops only retired feature collections, including `users`, and removes old gym-only fields from tenant documents. Clinic, invoice, and WhatsApp data are preserved.

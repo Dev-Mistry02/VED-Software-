@@ -128,6 +128,11 @@ FRONTEND_ORIGIN=<your deployed frontend origin>
 ```
 
 Set `FRONTEND_ORIGIN` to the exact frontend URL, for example `https://your-app.vercel.app`, without a trailing slash.
+For both local development and a deployed frontend, separate origins with commas:
+
+```env
+FRONTEND_ORIGIN=http://localhost:5173,https://ved-software-frontend.onrender.com
+```
 
 Configure the frontend deployment with:
 

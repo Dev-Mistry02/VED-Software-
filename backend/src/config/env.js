@@ -11,11 +11,21 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be a valid TCP port.");
 }
 
+const frontendOrigins = required("FRONTEND_ORIGIN")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+if (frontendOrigins.length === 0) {
+  throw new Error("FRONTEND_ORIGIN must contain at least one valid origin.");
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port,
   mongoUri: required("MONGODB_URI"),
-  frontendOrigin: required("FRONTEND_ORIGIN"),
+  frontendOrigin: frontendOrigins[0],
+  frontendOrigins,
   whatsappEncryptionKey: process.env.WHATSAPP_ENCRYPTION_KEY?.trim(),
   whatsappGraphApiVersion: process.env.WHATSAPP_GRAPH_API_VERSION?.trim() || "v22.0",
   whatsappWebhookVerifyToken: process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim(),
@@ -38,3 +48,14 @@ export const env = {
   reminderDefaultHours: process.env.REMINDER_DEFAULT_HOURS ?? 24,
   reminderAdditionalHours: process.env.REMINDER_ADDITIONAL_HOURS ?? 2,
 };
+
+export function isFrontendOrigin(origin) {
+  if (!origin) return true;
+  const normalizedOrigin = origin.replace(/\/+$/, "");
+  const localOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+  ];
+  return env.frontendOrigins.includes(normalizedOrigin)
+    || localOrigins.includes(normalizedOrigin);
+}

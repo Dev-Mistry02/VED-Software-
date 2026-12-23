@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
-import { env } from "./config/env.js";
+import { isFrontendOrigin } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { clinicContext } from "./middleware/clinicContext.js";
 import tenantRoutes from "./modules/tenants/dashboard.routes.js";
@@ -25,7 +25,9 @@ app.use(helmet({
   crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
   contentSecurityPolicy: false,
 }));
-app.use(cors({ origin: env.frontendOrigin }));
+app.use(cors({
+  origin: (origin, callback) => callback(null, isFrontendOrigin(origin)),
+}));
 app.use(express.json({
   limit: "32kb",
   verify: (request, _response, buffer) => {

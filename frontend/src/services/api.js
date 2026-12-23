@@ -1,9 +1,16 @@
 import axios from "axios";
 
-const apiBaseUrl =
-  import.meta.env.VITE_API_URL
-  ?? import.meta.env.VITE_API_BASE_URL
-  ?? (import.meta.env.PROD ? "https://ved-software-backend.onrender.com" : "");
+const isLocalHost =
+  window.location.hostname === "localhost"
+  || window.location.hostname === "127.0.0.1";
+
+const apiBaseUrl = isLocalHost
+  ? ""
+  : (
+      import.meta.env.VITE_API_URL
+      ?? import.meta.env.VITE_API_BASE_URL
+      ?? ""
+    );
 
 const api = axios.create({
   baseURL: apiBaseUrl,

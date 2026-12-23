@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "url": "http://localhost:4000/api/n8n/whatsapp/reminders/due?reminderType=24h-before",
+        "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/due?reminderType=24h-before",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -40,7 +40,7 @@
     },
     {
       "parameters": {
-        "url": "http://localhost:4000/api/n8n/whatsapp/reminders/due?reminderType=2h-before",
+        "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/due?reminderType=2h-before",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -71,13 +71,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://localhost:4000/api/n8n/whatsapp/reminders/send",
+        "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/send",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "x-n8n-secret",
-              "value": "REPLACE_WITH_N8N_WEBHOOK_SECRET"
+              "value": "jefbwaiuefgweifugwqeifygweiyfgqw7eydgwqefgyw8o7gfwe8"
             },
             {
               "name": "content-type",

@@ -11,7 +11,11 @@ import {
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
-import { createAppointmentRequest, getPublicClinic } from "../../services/publicClinicService.js";
+import {
+  createAppointmentRequest,
+  getCachedPublicClinic,
+  getPublicClinic,
+} from "../../services/publicClinicService.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import "./PatientSite.css";
 
@@ -38,7 +42,8 @@ function formatAddress(address = {}) {
 
 export default function PatientSite() {
   const toast = useToast();
-  const [clinic, setClinic] = useState(null);
+  const cachedClinic = getCachedPublicClinic();
+  const [clinic, setClinic] = useState(cachedClinic);
   const [clinicError, setClinicError] = useState("");
   const [form, setForm] = useState(EMPTY_REQUEST);
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +52,9 @@ export default function PatientSite() {
 
   useEffect(() => {
     let active = true;
+    if (cachedClinic?.name) {
+      document.title = `${cachedClinic.name} | Patient care`;
+    }
     getPublicClinic()
       .then((result) => {
         if (active) {

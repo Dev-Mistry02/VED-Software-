@@ -5,10 +5,10 @@ import Patient from "../../models/Patient.js";
 import { findActiveClinicBranch } from "../../utils/clinicBranch.js";
 import { dateKeyInTimezone } from "../../utils/timezone.js";
 import { emitNewAppointmentRequest } from "../../socket.js";
+import { publicClinicCache, setPublicClinicCache } from "./publicClinicCache.js";
 
 const appointmentTypes = new Set(["consultation", "follow-up", "check-up", "procedure", "telehealth"]);
 const preferredPeriods = new Set(["morning", "afternoon", "evening"]);
-
 function invalid(message) {
   const error = new Error(message);
   error.status = 400;
@@ -64,11 +64,15 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
 
 export async function getPublicClinic(_request, response, next) {
   try {
+    if (publicClinicCache?.expiresAt > Date.now()) {
+      response.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=300");
+      return response.status(200).json(publicClinicCache.data);
+    }
     const branch = await findPublicBranch();
     const settings = await ClinicSettings.findOne({ tenantId: branch.tenantId, branchId: branch._id })
       .select("workingHours")
       .lean();
-    return response.status(200).json({
+    const data = {
       clinic: {
         name: branch.name,
         phone: branch.contactNumber,
@@ -77,7 +81,10 @@ export async function getPublicClinic(_request, response, next) {
         timezone: branch.timezone,
         workingHours: settings?.workingHours || "",
       },
-    });
+    };
+    setPublicClinicCache(data);
+    response.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=300");
+    return response.status(200).json(data);
   } catch (error) {
     return next(error);
   }

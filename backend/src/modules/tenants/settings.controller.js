@@ -1,5 +1,6 @@
 import Branch from "../../models/Branch.js";
 import ClinicSettings from "../../models/ClinicSettings.js";
+import { clearPublicClinicCache } from "../public/publicClinicCache.js";
 
 const settingFields = [
   "whatsappNumber",
@@ -73,6 +74,7 @@ export async function updateClinicSettings(request, response, next) {
       ).lean(),
     ]);
     if (!branch) return response.status(404).json({ message: "Clinic branch not found." });
+    clearPublicClinicCache();
     return response.status(200).json({
       settings: {
         clinicName: branch.name,

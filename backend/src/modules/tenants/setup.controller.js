@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Branch from "../../models/Branch.js";
 import Tenant from "../../models/Tenant.js";
+import { clearPublicClinicCache } from "../public/publicClinicCache.js";
 
 const currencies = new Set(["INR", "USD", "GBP", "EUR", "AED"]);
 
@@ -91,6 +92,7 @@ export async function setupClinic(request, response, next) {
       await session.endSession();
     }
 
+    clearPublicClinicCache();
     return response.status(201).json({
       clinic: { id: clinicBranch._id.toString(), name: clinicBranch.name },
     });

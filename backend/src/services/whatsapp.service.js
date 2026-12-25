@@ -89,6 +89,12 @@ function graphUrl(path, params = {}) {
   return url;
 }
 
+function normalizeWhatsAppRecipient(recipient) {
+  let digits = String(recipient || "").replace(/\D/g, "");
+  if (digits.length === 10) digits = `91${digits}`;
+  return digits;
+}
+
 async function graphRequest(path, token, { method = "GET", body, params } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -416,7 +422,7 @@ async function sendApprovedTemplate({
     item.name === templateName && item.language === language && item.status === "APPROVED"
   ));
   const templateComponents = testTemplatePayload(template, templateParameters);
-  const recipientDigits = String(recipient || "").replace(/\D/g, "");
+  const recipientDigits = normalizeWhatsAppRecipient(recipient);
   if (recipientDigits.length < 7 || recipientDigits.length > 15) failure("The recipient phone number is invalid.");
 
   const messageLog = await NotificationLog.create({
@@ -499,7 +505,7 @@ export async function sendClinicAppointmentGreeting({ tenantId, branchId, name, 
   const templateName = settings?.greetingTemplate;
   if (!templateName) failure("Configure an approved WhatsApp greeting template in clinic settings.", 409);
 
-  const recipientDigits = String(phone || "").replace(/\D/g, "");
+  const recipientDigits = normalizeWhatsAppRecipient(phone);
   if (recipientDigits.length < 7 || recipientDigits.length > 15) {
     failure("The recipient phone number is invalid.");
   }

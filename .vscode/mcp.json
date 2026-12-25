@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "n8n-mcp-token",
+      "description": "n8n MCP bearer token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "n8n-mcp": {
+      "type": "http",
+      "url": "https://primary-production-6ceded47.up.railway.app/mcp-server/http",
+      "headers": {
+        "Authorization": "Bearer ${input:n8n-mcp-token}"
+      }
+    }
+  }
+}

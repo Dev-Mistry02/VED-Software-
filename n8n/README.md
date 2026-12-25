@@ -31,10 +31,9 @@ For local testing, use an HTTPS-capable tunnel or n8n cloud as a public callback
 1. Open n8n.
 2. Choose **Workflows > Import from File**.
 3. Import `n8n/whatsapp-reminder-workflow.json`.
-4. Open **Get 24h reminders** and replace `http://localhost:4000` with the public clinic API URL.
-5. Add `x-n8n-secret` as an HTTP Header and enter the exact `N8N_WEBHOOK_SECRET` value.
-6. Repeat header and URL changes for **Get 2h reminders** and **Send reminder**.
-7. Activate the workflow.
+4. Set `N8N_WEBHOOK_SECRET` as an n8n environment variable to the exact backend `N8N_WEBHOOK_SECRET` value.
+5. Configure **N8N_APPOINTMENT_WEBHOOK_URL** in the backend environment with the production appointment webhook URL, for example `https://primary-production-6ceded47.up.railway.app/webhook/appointment-form-submitted`.
+6. Activate the workflow after confirming the greeting and reminder nodes.
 
 The workflow runs every 15 minutes. The backend sends the due 24-hour and 2-hour reminders only when:
 

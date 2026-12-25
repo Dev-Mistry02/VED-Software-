@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Menu,
   MessageCircle,
+  Stethoscope,
   Search,
   Settings,
   Users,
@@ -21,6 +22,7 @@ const navigation = [
   { label: "Appointments", to: "/app/appointments", icon: CalendarDays },
   { label: "Patients", to: "/app/patients", icon: Users },
   { label: "WhatsApp", to: "/app/whatsapp", icon: MessageCircle },
+  { label: "Follow-ups", to: "/app/follow-ups", icon: Stethoscope },
   { label: "Reminder History", to: "/app/reminder-history", icon: History },
   { label: "Settings", to: "/app/settings", icon: Settings },
 ];

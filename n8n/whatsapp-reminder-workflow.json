@@ -3,6 +3,59 @@
   "nodes": [
     {
       "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment-form-submitted",
+        "responseMode": "onReceived",
+        "responseData": "allEntries",
+        "options": {}
+      },
+      "id": "appointment-form-webhook",
+      "name": "Appointment Form Submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 80],
+      "webhookId": "appointment-form-submitted"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first()?.json || {};\nconst body = input.body || input;\nconst name = String(body.name || body.patientName || \"\").trim();\nconst phone = String(body.phone || body.whatsappNumber || \"\").replace(/\\D/g, \"\");\nconst requestCode = String(body.requestCode || body.appointmentRequestId || body.id || \"\").trim();\n\nif (!name || !phone) {\n  throw new Error(\"Appointment form payload must include name and phone.\");\n}\n\nreturn [{ json: { name, phone, requestCode } }];"
+      },
+      "id": "normalize-greeting",
+      "name": "Normalize Greeting Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/greeting/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { name: $json.name, phone: $json.phone, requestCode: $json.requestCode } }}",
+        "options": {}
+      },
+      "id": "send-greeting",
+      "name": "Send VED Clinic Greeting",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 80]
+    },
+    {
+      "parameters": {
         "rule": {
           "interval": [
             {
@@ -20,13 +73,14 @@
     },
     {
       "parameters": {
+        "method": "GET",
         "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/due?reminderType=24h-before",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "x-n8n-secret",
-              "value": "REPLACE_WITH_N8N_WEBHOOK_SECRET"
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
             }
           ]
         },
@@ -40,13 +94,14 @@
     },
     {
       "parameters": {
+        "method": "GET",
         "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/due?reminderType=2h-before",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "x-n8n-secret",
-              "value": "REPLACE_WITH_N8N_WEBHOOK_SECRET"
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
             }
           ]
         },
@@ -57,6 +112,27 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [460, 380]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/followups/due",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-followup",
+      "name": "Get Follow-up Reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 500]
     },
     {
       "parameters": {
@@ -71,13 +147,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/send",
+        "url": "={{ $json.followUpId ? 'https://ved-software-backend.onrender.com/api/n8n/whatsapp/followups/send' : 'https://ved-software-backend.onrender.com/api/n8n/whatsapp/reminders/send' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "x-n8n-secret",
-              "value": "jefbwaiuefgweifugwqeifygweiyfgqw7eydgwqefgyw8o7gfwe8"
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
             },
             {
               "name": "content-type",
@@ -87,7 +163,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { appointmentId: $json.appointmentId, reminderType: $json.reminderType } }}",
+        "jsonBody": "={{ $json.followUpId ? { followUpId: $json.followUpId } : { appointmentId: $json.appointmentId, reminderType: $json.reminderType } }}",
         "options": {}
       },
       "id": "send",
@@ -99,6 +175,28 @@
   ],
   "pinData": {},
   "connections": {
+    "Appointment Form Submitted": {
+      "main": [
+        [
+          {
+            "node": "Normalize Greeting Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Greeting Payload": {
+      "main": [
+        [
+          {
+            "node": "Send VED Clinic Greeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Every 15 Minutes": {
       "main": [
         [
@@ -109,6 +207,11 @@
           },
           {
             "node": "Get 2h reminders",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Follow-up Reminders",
             "type": "main",
             "index": 0
           }
@@ -127,6 +230,17 @@
       ]
     },
     "Get 2h reminders": {
+      "main": [
+        [
+          {
+            "node": "Combine Due Reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Follow-up Reminders": {
       "main": [
         [
           {

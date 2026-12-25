@@ -14,3 +14,8 @@ export async function updateFollowUp(followUpId, input) {
   const { data } = await api.patch(`/api/clinic/follow-ups/${encodeURIComponent(followUpId)}`, input);
   return data.followUp;
 }
+
+export async function retryFollowUpReminder(followUpId) {
+  const { data } = await api.post(`/api/clinic/follow-ups/${encodeURIComponent(followUpId)}/reminder/retry`);
+  return data.followUp;
+}

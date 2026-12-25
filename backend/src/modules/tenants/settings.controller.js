@@ -12,6 +12,8 @@ const settingFields = [
   "reminderAdditionalHours",
   "reminder24hTemplate",
   "reminder2hTemplate",
+  "greetingTemplate",
+  "followUpTemplate",
   "reminderTemplateLanguage",
   "prescriptionTemplate",
   "invoiceTemplate",

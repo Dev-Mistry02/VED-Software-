@@ -14,7 +14,10 @@ import { setupClinic } from "./modules/tenants/setup.controller.js";
 import publicClinicRoutes from "./modules/public/clinic.routes.js";
 import { requireN8nSecret } from "./middleware/n8nAuth.js";
 import {
+  getDueWhatsAppFollowUps,
   getDueWhatsAppReminders,
+  sendN8nWhatsAppGreeting,
+  sendN8nWhatsAppFollowUp,
   sendN8nWhatsAppReminder,
 } from "./modules/n8n/n8n.whatsapp.controller.js";
 
@@ -42,6 +45,9 @@ app.post("/api/whatsapp/webhook", receiveWhatsAppWebhook);
 app.get("/api/whatsapp/oauth/callback", finishWhatsAppOAuth);
 app.get("/api/n8n/whatsapp/reminders/due", requireN8nSecret, getDueWhatsAppReminders);
 app.post("/api/n8n/whatsapp/reminders/send", requireN8nSecret, sendN8nWhatsAppReminder);
+app.post("/api/n8n/whatsapp/greeting/send", requireN8nSecret, sendN8nWhatsAppGreeting);
+app.get("/api/n8n/whatsapp/followups/due", requireN8nSecret, getDueWhatsAppFollowUps);
+app.post("/api/n8n/whatsapp/followups/send", requireN8nSecret, sendN8nWhatsAppFollowUp);
 app.use("/api/clinic", clinicContext, tenantRoutes);
 app.use((_request, response) => response.status(404).json({ message: "Route not found." }));
 app.use(errorHandler);

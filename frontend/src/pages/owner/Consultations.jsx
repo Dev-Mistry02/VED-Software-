@@ -7,7 +7,7 @@ import { SkeletonRows } from "../../components/common/Skeletons.jsx";
 
 const EMPTY_CONSULTATION_FORM = {
   patientId: "", doctorId: "", date: "", symptoms: "", diagnosis: "",
-  treatmentPlan: "", followUpDate: "", status: "pending",
+  treatmentPlan: "", followUpRequired: false, followUpDate: "", followUpInstructions: "", whatsappReminderEnabled: false, status: "pending",
 };
 
 function dateLabel(value) {
@@ -85,6 +85,9 @@ export default function Consultations() {
       diagnosis: consultation.diagnosis || "",
       treatmentPlan: consultation.treatmentPlan || "",
       followUpDate: dateInputValue(consultation.followUpDate),
+      followUpRequired: Boolean(consultation.followUpDate),
+      followUpInstructions: consultation.followUpInstructions || consultation.notes || "",
+      whatsappReminderEnabled: Boolean(consultation.whatsappReminderEnabled),
       status: consultation.status || "pending",
     });
   }
@@ -191,7 +194,22 @@ export default function Consultations() {
               <label>Symptoms<textarea name="symptoms" value={form.symptoms} onChange={onFieldChange} /></label>
               <label>Diagnosis<textarea name="diagnosis" value={form.diagnosis} onChange={onFieldChange} /></label>
               <label>Treatment plan<textarea name="treatmentPlan" value={form.treatmentPlan} onChange={onFieldChange} /></label>
-              <label>Follow-up date<input name="followUpDate" type="date" value={form.followUpDate} onChange={onFieldChange} /></label>
+              <fieldset className="consultation-followup-section">
+                <legend>Follow-up Management</legend>
+                <label>Follow-up Required
+                  <select name="followUpRequired" value={String(form.followUpRequired)} onChange={(event) => setForm((current) => ({ ...current, followUpRequired: event.target.value === "true" }))}>
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                  </select>
+                </label>
+                {form.followUpRequired && (
+                  <>
+                    <label>Follow-up Date<input name="followUpDate" type="date" min={form.date || undefined} value={form.followUpDate} onChange={onFieldChange} required /></label>
+                    <label>Follow-up Instructions<textarea name="followUpInstructions" rows="3" maxLength="1000" value={form.followUpInstructions} onChange={onFieldChange} /></label>
+                    <label><input name="whatsappReminderEnabled" type="checkbox" checked={form.whatsappReminderEnabled} onChange={onFieldChange} /> WhatsApp Reminder</label>
+                  </>
+                )}
+              </fieldset>
               <label>Status<select name="status" value={form.status} onChange={onFieldChange}><option value="pending">Pending</option><option value="in-progress">In progress</option><option value="completed">Completed</option></select></label>
               <div className="consultation-form-actions">
                 <button type="button" onClick={() => setModal(null)}>Cancel</button>

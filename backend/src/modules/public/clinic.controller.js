@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { env } from "../../config/env.js";
 import ClinicSettings from "../../models/ClinicSettings.js";
 import AppointmentRequest from "../../models/AppointmentRequest.js";
 import Patient from "../../models/Patient.js";
@@ -125,6 +126,25 @@ export async function createPublicAppointmentRequest(request, response, next) {
       contactConsentAt: new Date(),
     });
     emitNewAppointmentRequest();
+    if (env.n8nAppointmentWebhookUrl) {
+      try {
+        await fetch(env.n8nAppointmentWebhookUrl, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name,
+            phone,
+            requestCode: appointmentRequest.requestCode,
+            appointmentType,
+            preferredDate: preferredDate?.toISOString() || null,
+            preferredPeriod: preferredPeriod || "",
+          }),
+          signal: AbortSignal.timeout(5000),
+        });
+      } catch {
+        // The appointment request is saved even if the automation webhook is unavailable.
+      }
+    }
     return response.status(201).json({
       message: "Your appointment request has been sent. The clinic will contact you to confirm a time.",
       requestCode: appointmentRequest.requestCode,

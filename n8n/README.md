@@ -57,7 +57,7 @@ The workflow runs every 15 minutes. The backend sends the due 24-hour and 2-hour
 
 Configure the Meta webhook in the WhatsApp app setup:
 
-- Callback URL: `https://your-api.example.com/api/whatsapp/webhook`
+- Callback URL: `https://ved-software-backend.onrender.com/api/whatsapp/webhook`
 - Verify token: the value of `WHATSAPP_WEBHOOK_VERIFY_TOKEN`
 - Subscribe to `messages`
 

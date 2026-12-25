@@ -3,7 +3,13 @@ import Appointment from "../../models/Appointment.js";
 import Branch from "../../models/Branch.js";
 import ClinicSettings from "../../models/ClinicSettings.js";
 import WhatsAppReminderLog from "../../models/WhatsAppReminderLog.js";
-import { sendClinicAppointmentReminder } from "../../services/whatsapp.service.js";
+import FollowUp from "../../models/FollowUp.js";
+import {
+  sendClinicAppointmentGreeting,
+  sendClinicAppointmentReminder,
+  sendClinicFollowUpReminder,
+} from "../../services/whatsapp.service.js";
+import { dateKeyInTimezone, startOfDayInTimezone, endOfDayExclusiveInTimezone } from "../../utils/timezone.js";
 
 function appointmentDateTime(appointment, timezone) {
   const date = new Date(appointment.appointmentDate);
@@ -125,6 +131,93 @@ export async function sendN8nWhatsAppReminder(request, response, next) {
       reminderType,
     });
     return response.json({ message: "WhatsApp reminder sent.", ...result });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function sendN8nWhatsAppGreeting(request, response, next) {
+  try {
+    const branch = await Branch.findOne({ status: "active" }).sort({ isPrimary: -1, createdAt: 1 }).lean();
+    if (!branch) return response.status(404).json({ message: "Active clinic branch not found." });
+    const { name, phone, requestCode } = request.body || {};
+    if (!name || !phone) {
+      return response.status(400).json({ message: "name and phone are required." });
+    }
+    const result = await sendClinicAppointmentGreeting({
+      tenantId: branch.tenantId.toString(),
+      branchId: branch._id.toString(),
+      name: String(name).trim(),
+      phone: String(phone).trim(),
+      requestCode: String(requestCode || "").trim(),
+    });
+    return response.json({ message: "VED Clinic greeting sent.", ...result });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getDueWhatsAppFollowUps(request, response, next) {
+  try {
+    const timezone = "Asia/Kolkata";
+    const now = new Date();
+    const today = dateKeyInTimezone(now, timezone);
+    const start = startOfDayInTimezone(today, timezone);
+    const end = endOfDayExclusiveInTimezone(today, timezone);
+    const nineAm = new Date(start.getTime() + 9 * 60 * 60 * 1000);
+    if (now < nineAm) return response.json({ reminders: [] });
+
+    const branch = await Branch.findOne({ status: "active" }).sort({ isPrimary: -1, createdAt: 1 }).lean();
+    if (!branch) return response.status(404).json({ message: "Active clinic branch not found." });
+    const settings = await ClinicSettings.findOne({ tenantId: branch.tenantId, branchId: branch._id }).lean();
+    if (settings?.automationsPaused) return response.json({ reminders: [] });
+
+    const staleBefore = new Date(now.getTime() - 10 * 60 * 1000);
+    const followUps = await FollowUp.find({
+      tenantId: branch.tenantId,
+      branchId: branch._id,
+      status: { $in: ["pending", "scheduled"] },
+      whatsappReminderEnabled: true,
+      whatsappConsent: true,
+      followUpDate: { $gte: start, $lt: end },
+      $or: [
+        { reminderStatus: { $in: ["pending", "failed"] } },
+        { reminderStatus: "sending", reminderAttemptAt: { $lte: staleBefore } },
+      ],
+    })
+      .populate({ path: "patientId", select: "name phone whatsappNumber communicationPreferences" })
+      .populate({ path: "doctorId", select: "name" })
+      .lean();
+
+    return response.json({
+      reminders: followUps.map((item) => ({
+        followUpId: item._id.toString(),
+        followUpDate: item.followUpDate,
+        followUpInstructions: item.notes || "",
+        patientName: item.patientName || item.patientId?.name || "Patient",
+        whatsappNumber: item.whatsappNumber || item.patientId?.whatsappNumber || item.patientId?.phone || "",
+        doctorName: item.doctorId?.name || "",
+      })),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function sendN8nWhatsAppFollowUp(request, response, next) {
+  try {
+    const branch = await Branch.findOne({ status: "active" }).sort({ isPrimary: -1, createdAt: 1 }).lean();
+    if (!branch) return response.status(404).json({ message: "Active clinic branch not found." });
+    const followUpId = request.body?.followUpId;
+    if (!mongoose.isValidObjectId(followUpId)) {
+      return response.status(400).json({ message: "A valid followUpId is required." });
+    }
+    const result = await sendClinicFollowUpReminder({
+      tenantId: branch.tenantId.toString(),
+      branchId: branch._id.toString(),
+      followUpId,
+    });
+    return response.json({ message: "Follow-up WhatsApp reminder sent.", ...result });
   } catch (error) {
     return next(error);
   }

@@ -28,6 +28,8 @@ const EMPTY = {
   reminderAdditionalHours: 2,
   reminder24hTemplate: "",
   reminder2hTemplate: "",
+  greetingTemplate: "",
+  followUpTemplate: "",
   reminderTemplateLanguage: "en",
   prescriptionTemplate: "",
   invoiceTemplate: "",
@@ -278,6 +280,8 @@ export default function Settings() {
                       <label className="settings-field"><span>Additional reminder (hours before)</span><input type="number" min="0" max="168" value={form.reminderAdditionalHours ?? 2} onChange={(event) => setForm((current) => ({ ...current, reminderAdditionalHours: event.target.value }))} /></label>
                       <label className="settings-field"><span>24-hour approved template</span><input maxLength="120" value={form.reminder24hTemplate || ""} onChange={(event) => setForm((current) => ({ ...current, reminder24hTemplate: event.target.value }))} /></label>
                       <label className="settings-field"><span>2-hour approved template</span><input maxLength="120" value={form.reminder2hTemplate || ""} onChange={(event) => setForm((current) => ({ ...current, reminder2hTemplate: event.target.value }))} /></label>
+                      <label className="settings-field"><span>Greeting approved template</span><input maxLength="120" value={form.greetingTemplate || ""} onChange={(event) => setForm((current) => ({ ...current, greetingTemplate: event.target.value }))} placeholder="ved_clinic_greeting" /></label>
+                      <label className="settings-field"><span>Follow-up approved template</span><input maxLength="120" value={form.followUpTemplate || ""} onChange={(event) => setForm((current) => ({ ...current, followUpTemplate: event.target.value }))} placeholder="doctor_follow_up_reminder" /></label>
                       <label className="settings-field"><span>Template language</span><input maxLength="20" value={form.reminderTemplateLanguage || "en"} onChange={(event) => setForm((current) => ({ ...current, reminderTemplateLanguage: event.target.value }))} /></label>
                       <label className="settings-field settings-field-wide"><span>Prescription template</span><textarea rows="3" maxLength="5000" value={form.prescriptionTemplate || ""} onChange={(event) => setForm((current) => ({ ...current, prescriptionTemplate: event.target.value }))} /></label>
                       <label className="settings-field settings-field-wide"><span>Invoice template</span><textarea rows="3" maxLength="5000" value={form.invoiceTemplate || ""} onChange={(event) => setForm((current) => ({ ...current, invoiceTemplate: event.target.value }))} /></label>

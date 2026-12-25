@@ -14,6 +14,8 @@ const clinicSettingsSchema = new mongoose.Schema(
     reminderAdditionalHours: { type: Number, min: 0, max: 168, default: 2 },
     reminder24hTemplate: { type: String, trim: true, maxlength: 120 },
     reminder2hTemplate: { type: String, trim: true, maxlength: 120 },
+    greetingTemplate: { type: String, trim: true, maxlength: 120 },
+    followUpTemplate: { type: String, trim: true, maxlength: 120 },
     reminderTemplateLanguage: { type: String, trim: true, maxlength: 20, default: "en" },
     prescriptionTemplate: { type: String, trim: true, maxlength: 5000 },
     invoiceTemplate: { type: String, trim: true, maxlength: 5000 },

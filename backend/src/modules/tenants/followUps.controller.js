@@ -40,7 +40,9 @@ export async function listFollowUps(request, response, next) {
     if (request.query.q) {
       const term = String(request.query.q).slice(0, 80).toLowerCase();
       followUps = followUps.filter((item) => item.patientId?.name?.toLowerCase().includes(term)
-        || item.patientId?.patientId?.toLowerCase().includes(term));
+        || item.patientId?.patientId?.toLowerCase().includes(term)
+        || item.patientId?.phone?.toLowerCase().includes(term)
+        || item.patientId?.whatsappNumber?.toLowerCase().includes(term));
     }
     return response.status(200).json({
       followUps: followUps.map((item) => ({
@@ -60,7 +62,7 @@ export async function listFollowUps(request, response, next) {
 export async function createFollowUp(request, response, next) {
   try {
     const context = request.auth;
-    const { patientId, doctorId, followUpDate, notes, consultationId, appointmentId } = request.body;
+    const { patientId, doctorId, followUpDate, notes, consultationId, appointmentId, whatsappReminderEnabled } = request.body;
     const date = resolveDate(followUpDate);
     if (!date) return response.status(400).json({ message: "Choose a valid follow-up date." });
     const [patient, doctor] = await Promise.all([
@@ -68,6 +70,12 @@ export async function createFollowUp(request, response, next) {
       doctorId ? findReference(Doctor, "doctorId", doctorId, context) : null,
     ]);
     if (!patient) return response.status(400).json({ message: "Choose an existing patient." });
+    const patientRecord = await Patient.findById(patient._id).lean();
+    if (!patientRecord) return response.status(400).json({ message: "Choose an existing patient." });
+    const whatsappConsent = Boolean(
+      patientRecord.communicationPreferences?.whatsappOptIn
+      ?? patientRecord.whatsappConsent,
+    ) && patientRecord.communicationPreferences?.transactionalNotifications !== false;
     if (doctorId && !doctor) return response.status(400).json({ message: "Choose an existing doctor." });
     const followUp = await FollowUp.create({
       tenantId: context.tenantId,
@@ -76,6 +84,11 @@ export async function createFollowUp(request, response, next) {
       ...(doctor ? { doctorId: doctor._id } : {}),
       followUpDate: date,
       notes,
+      whatsappReminderEnabled: whatsappReminderEnabled === true,
+      patientName: patientRecord.name,
+      whatsappNumber: patientRecord.whatsappNumber || patientRecord.phone,
+      whatsappConsent,
+      reminderStatus: whatsappReminderEnabled === true ? "pending" : undefined,
       ...(consultationId && mongoose.isValidObjectId(consultationId) ? { consultationId } : {}),
       ...(appointmentId && mongoose.isValidObjectId(appointmentId) ? { appointmentId } : {}),
     });
@@ -92,17 +105,62 @@ export async function updateFollowUp(request, response, next) {
     }
     const updates = {};
     for (const key of ["status", "notes"]) if (key in request.body) updates[key] = request.body[key];
+    if ("status" in request.body && !["pending", "scheduled", "completed", "cancelled"].includes(request.body.status)) {
+      return response.status(400).json({ message: "Choose a valid follow-up status." });
+    }
+    if ("whatsappReminderEnabled" in request.body) {
+      updates.whatsappReminderEnabled = request.body.whatsappReminderEnabled === true;
+      updates.reminderStatus = request.body.whatsappReminderEnabled === true ? "pending" : "failed";
+    }
+    if ("notes" in request.body) updates.notes = String(request.body.notes || "").slice(0, 1000);
     if ("followUpDate" in request.body) {
       const date = resolveDate(request.body.followUpDate);
       if (!date) return response.status(400).json({ message: "Choose a valid follow-up date." });
       updates.followUpDate = date;
+      updates.reminderStatus = "pending";
     }
     const followUp = await FollowUp.findOneAndUpdate(
       { _id: request.params.followUpId, tenantId: request.auth.tenantId, branchId: request.auth.branchId },
-      updates,
+      {
+        $set: updates,
+        $unset: request.body.followUpDate
+          ? { reminderSentAt: 1, whatsappMessageId: 1, reminderErrorCode: 1, reminderErrorMessage: 1 }
+          : ("whatsappReminderEnabled" in request.body && request.body.whatsappReminderEnabled === false
+            ? { reminderErrorCode: 1, reminderErrorMessage: 1 }
+            : {}),
+      },
       { new: true, runValidators: true },
     ).lean();
     if (!followUp) return response.status(404).json({ message: "Follow-up not found." });
+    return response.status(200).json({ followUp });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function retryFollowUpReminder(request, response, next) {
+  try {
+    if (!mongoose.isValidObjectId(request.params.followUpId)) {
+      return response.status(400).json({ message: "Choose a valid follow-up." });
+    }
+    const followUp = await FollowUp.findOneAndUpdate(
+      {
+        _id: request.params.followUpId,
+        tenantId: request.auth.tenantId,
+        branchId: request.auth.branchId,
+        status: { $in: ["pending", "scheduled"] },
+        whatsappReminderEnabled: true,
+        reminderStatus: { $ne: "sent" },
+      },
+      {
+        $set: {
+          reminderStatus: "pending",
+        },
+        $unset: { reminderErrorCode: 1, reminderErrorMessage: 1 },
+      },
+      { new: true, runValidators: true },
+    ).lean();
+    if (!followUp) return response.status(404).json({ message: "Eligible follow-up not found." });
     return response.status(200).json({ followUp });
   } catch (error) {
     return next(error);

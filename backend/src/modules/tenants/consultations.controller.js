@@ -3,6 +3,7 @@ import Appointment from "../../models/Appointment.js";
 import Consultation from "../../models/Consultation.js";
 import Doctor from "../../models/Doctor.js";
 import Patient from "../../models/Patient.js";
+import FollowUp from "../../models/FollowUp.js";
 
 function invalid(message, status = 400) {
   const error = new Error(message);
@@ -18,6 +19,61 @@ async function findClinicRecord(Model, value, context) {
   if (byCode) return byCode;
   if (!mongoose.isValidObjectId(value)) return null;
   return Model.findOne({ ...query, _id: value }).select("_id").lean();
+}
+
+async function syncConsultationFollowUp({ context, consultation, patient, doctor, appointment, body }) {
+  const required = body.followUpRequired === true
+    || (body.followUpRequired === undefined && Boolean(body.followUpDate));
+  const existing = await FollowUp.findOne({
+    tenantId: context.tenantId,
+    branchId: context.branchId,
+    consultationId: consultation._id,
+  }).sort({ createdAt: -1 });
+  if (!required) {
+    if (existing) {
+      await FollowUp.updateOne({ _id: existing._id }, { $set: { status: "cancelled", whatsappReminderEnabled: false } });
+    }
+    return;
+  }
+  const date = resolveConsultationDate(body.followUpDate);
+  if (!date) invalid("Choose a valid follow-up date.");
+  const consent = Boolean(patient.communicationPreferences?.whatsappOptIn ?? patient.whatsappConsent)
+    && patient.communicationPreferences?.transactionalNotifications !== false;
+  const values = {
+    tenantId: context.tenantId,
+    branchId: context.branchId,
+    patientId: patient._id,
+    doctorId: doctor._id,
+    consultationId: consultation._id,
+    ...(appointment ? { appointmentId: appointment._id } : {}),
+    followUpDate: date,
+    notes: String(body.followUpInstructions || body.notes || "").slice(0, 1000),
+    status: "pending",
+    whatsappReminderEnabled: body.whatsappReminderEnabled === true,
+    patientName: patient.name,
+    whatsappNumber: patient.whatsappNumber || patient.phone,
+    whatsappConsent: consent,
+  };
+  if (existing) {
+    await FollowUp.updateOne(
+      { _id: existing._id },
+      {
+        $set: {
+          ...values,
+          reminderStatus: "pending",
+        },
+        $unset: { reminderSentAt: 1, whatsappMessageId: 1, reminderErrorCode: 1, reminderErrorMessage: 1 },
+      },
+    );
+  } else {
+    await FollowUp.create({ ...values, reminderStatus: body.whatsappReminderEnabled === true ? "pending" : "failed" });
+  }
+}
+
+function resolveConsultationDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
 }
 
 export async function listConsultations(request, response, next) {
@@ -97,6 +153,18 @@ export async function createConsultation(request, response, next) {
       notes,
       status: request.body.status || "pending",
     });
+    const [patientDetails, doctorDetails] = await Promise.all([
+      Patient.findById(patient._id).lean(),
+      Doctor.findById(doctor._id).lean(),
+    ]);
+    await syncConsultationFollowUp({
+      context,
+      consultation: record,
+      patient: patientDetails,
+      doctor: doctorDetails,
+      appointment,
+      body: request.body,
+    });
     return response.status(201).json({ consultation: record });
   } catch (error) {
     return next(error);
@@ -117,6 +185,20 @@ export async function updateConsultation(request, response, next) {
       { new: true, runValidators: true },
     ).lean();
     if (!consultation) return response.status(404).json({ message: "Consultation not found." });
+    if ("followUpRequired" in request.body || "followUpDate" in request.body || "whatsappReminderEnabled" in request.body || "followUpInstructions" in request.body) {
+      const [patientDetails, doctorDetails] = await Promise.all([
+        Patient.findById(consultation.patientId).lean(),
+        Doctor.findById(consultation.doctorId).lean(),
+      ]);
+      await syncConsultationFollowUp({
+        context: request.auth,
+        consultation,
+        patient: patientDetails,
+        doctor: doctorDetails,
+        appointment: consultation.appointmentId ? await mongoose.model("Appointment").findById(consultation.appointmentId).lean() : null,
+        body: request.body,
+      });
+    }
     return response.status(200).json({ consultation });
   } catch (error) {
     return next(error);

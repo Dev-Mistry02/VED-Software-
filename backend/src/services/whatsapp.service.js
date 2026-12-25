@@ -434,7 +434,7 @@ async function sendApprovedTemplate({
     message: `Approved template: ${templateName}`,
   });
   try {
-    const result = await graphRequest(account.phoneNumberId, token, {
+    const result = await graphRequest(`${account.phoneNumberId}/messages`, token, {
       method: "POST",
       body: {
         messaging_product: "whatsapp",
@@ -491,6 +491,128 @@ export async function sendWhatsAppTest({ tenantId, templateName, language }) {
     test: true,
   });
   return { message: "Test message accepted by WhatsApp.", ...result };
+}
+
+export async function sendClinicAppointmentGreeting({ tenantId, branchId, name, phone, requestCode }) {
+  const tenantObjectId = new mongoose.Types.ObjectId(tenantId);
+  const settings = await ClinicSettings.findOne({ tenantId: tenantObjectId, branchId }).lean();
+  const templateName = settings?.greetingTemplate;
+  if (!templateName) failure("Configure an approved WhatsApp greeting template in clinic settings.", 409);
+
+  const recipientDigits = String(phone || "").replace(/\D/g, "");
+  if (recipientDigits.length < 7 || recipientDigits.length > 15) {
+    failure("The recipient phone number is invalid.");
+  }
+
+  const account = await WhatsAppAccount.findOne({ tenantId: tenantObjectId })
+    .select("+encryptedAccessToken")
+    .lean();
+  const token = accountToken(account);
+  const language = settings?.reminderTemplateLanguage || "en";
+  return sendApprovedTemplate({
+    tenantId: tenantObjectId,
+    branchId,
+    account,
+    token,
+    recipient: recipientDigits,
+    templateName,
+    language,
+    category: "utility",
+    templateParameters: [name, requestCode || ""],
+  });
+}
+
+export async function sendClinicFollowUpReminder({ tenantId, branchId, followUpId }) {
+  const tenantObjectId = new mongoose.Types.ObjectId(tenantId);
+  const branchObjectId = new mongoose.Types.ObjectId(branchId);
+  const FollowUp = mongoose.model("FollowUp");
+  const staleBefore = new Date(Date.now() - 10 * 60 * 1000);
+  const claimed = await FollowUp.findOneAndUpdate(
+    {
+      _id: followUpId,
+      tenantId: tenantObjectId,
+      branchId: branchObjectId,
+      status: { $in: ["pending", "scheduled"] },
+      whatsappReminderEnabled: true,
+      whatsappConsent: true,
+      reminderStatus: { $nin: ["sent", "sending"] },
+    },
+    {
+      $set: { reminderStatus: "sending", reminderAttemptAt: new Date() },
+    },
+    { new: true },
+  ).lean();
+  const retryClaim = !claimed ? await FollowUp.findOneAndUpdate(
+    {
+      _id: followUpId,
+      tenantId: tenantObjectId,
+      branchId: branchObjectId,
+      status: { $in: ["pending", "scheduled"] },
+      whatsappReminderEnabled: true,
+      whatsappConsent: true,
+      reminderStatus: "sending",
+      reminderAttemptAt: { $lte: staleBefore },
+    },
+    { $set: { reminderStatus: "sending", reminderAttemptAt: new Date() } },
+    { new: true },
+  ).lean() : null;
+  const followUp = claimed || retryClaim;
+  if (!followUp) failure("Follow-up is not eligible or has already been sent.", 409);
+
+  const patient = await mongoose.model("Patient").findById(followUp.patientId).lean();
+  const recipient = followUp.whatsappNumber || patient?.whatsappNumber || patient?.phone;
+  if (!recipient) {
+    await FollowUp.updateOne({ _id: followUp._id }, { $set: { reminderStatus: "failed", reminderErrorCode: "NO_PHONE", reminderErrorMessage: "Patient WhatsApp number is missing." } });
+    failure("Patient WhatsApp number is not recorded.", 409);
+  }
+  const settings = await ClinicSettings.findOne({ tenantId: tenantObjectId, branchId: branchObjectId }).lean();
+  const templateName = settings?.followUpTemplate;
+  if (!templateName) {
+    await FollowUp.updateOne({ _id: followUp._id }, { $set: { reminderStatus: "failed", reminderErrorCode: "TEMPLATE_MISSING", reminderErrorMessage: "Follow-up WhatsApp template is not configured." } });
+    failure("Configure an approved WhatsApp follow-up template in clinic settings.", 409);
+  }
+  try {
+    const account = await WhatsAppAccount.findOne({ tenantId: tenantObjectId }).select("+encryptedAccessToken").lean();
+    const token = accountToken(account);
+    const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })
+      .format(new Date(followUp.followUpDate));
+    const result = await sendApprovedTemplate({
+      tenantId: tenantObjectId,
+      branchId: branchObjectId,
+      account,
+      token,
+      recipient,
+      templateName,
+      language: settings?.reminderTemplateLanguage || "en",
+      memberId: followUp.patientId,
+      category: "utility",
+      templateParameters: [followUp.patientName || patient?.name || "Patient", date],
+    });
+    await FollowUp.updateOne(
+      { _id: followUp._id },
+      {
+        $set: {
+          reminderStatus: "sent",
+          reminderSentAt: new Date(),
+          ...(result.whatsappMessageId ? { whatsappMessageId: result.whatsappMessageId } : {}),
+        },
+        $unset: { reminderErrorCode: 1, reminderErrorMessage: 1 },
+      },
+    );
+    return { ...result, followUpId: followUp._id.toString() };
+  } catch (error) {
+    await FollowUp.updateOne(
+      { _id: followUp._id },
+      {
+        $set: {
+          reminderStatus: "failed",
+          reminderErrorCode: String(error.providerCode || error.code || "SEND_FAILED").slice(0, 40),
+          reminderErrorMessage: String(error.message || "WhatsApp delivery failed").slice(0, 500),
+        },
+      },
+    );
+    throw error;
+  }
 }
 
 export async function sendClinicAppointmentReminder({ tenantId, branchId, appointmentId, reminderType }) {
@@ -830,9 +952,12 @@ export async function updateWhatsAppConsent({ tenantId, memberId, input }) {
 
 export async function verifyWhatsAppWebhook(mode, token, challenge) {
   if (!env.whatsappWebhookVerifyToken) failure("WhatsApp webhook verification is not configured.", 503);
+  if (mode !== "subscribe" || typeof token !== "string" || typeof challenge !== "string" || !challenge) {
+    failure("WhatsApp webhook verification parameters are missing or invalid.", 400);
+  }
   const expected = Buffer.from(env.whatsappWebhookVerifyToken);
-  const supplied = Buffer.from(typeof token === "string" ? token : "");
-  if (mode !== "subscribe" || expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
+  const supplied = Buffer.from(token);
+  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
     failure("WhatsApp webhook verification failed.", 403);
   }
   return challenge;
@@ -846,6 +971,9 @@ function validWebhookSignature(rawBody, signature) {
 }
 
 export async function processWhatsAppWebhook({ rawBody, signature }) {
+  if (!Buffer.isBuffer(rawBody) || rawBody.length === 0) {
+    failure("WhatsApp webhook payload is invalid.", 400);
+  }
   if (!validWebhookSignature(rawBody, signature)) failure("WhatsApp webhook signature is invalid.", 401);
   let payload;
   try {

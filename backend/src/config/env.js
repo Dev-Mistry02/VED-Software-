@@ -36,6 +36,7 @@ export const env = {
       ? `http://localhost:${port}/api/whatsapp/oauth/callback`
       : undefined),
   n8nWebhookSecret: process.env.N8N_WEBHOOK_SECRET?.trim(),
+  n8nAppointmentWebhookUrl: process.env.N8N_APPOINTMENT_WEBHOOK_URL?.trim(),
   // Clinic-specific settings
   clinicName: process.env.CLINIC_NAME ?? "Clinic Management System",
   clinicAddress: process.env.CLINIC_ADDRESS,

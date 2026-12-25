@@ -182,6 +182,8 @@ export default function WhatsAppManagement() {
     reminderAdditionalHours: 2,
     reminder24hTemplate: "",
     reminder2hTemplate: "",
+    greetingTemplate: "",
+    followUpTemplate: "",
     reminderTemplateLanguage: "en",
     automationsPaused: false,
   });
@@ -222,6 +224,8 @@ export default function WhatsAppManagement() {
             reminderAdditionalHours: settings.reminderAdditionalHours ?? 2,
             reminder24hTemplate: settings.reminder24hTemplate || "",
             reminder2hTemplate: settings.reminder2hTemplate || "",
+            greetingTemplate: settings.greetingTemplate || "",
+            followUpTemplate: settings.followUpTemplate || "",
             reminderTemplateLanguage: settings.reminderTemplateLanguage || "en",
             automationsPaused: Boolean(settings.automationsPaused),
           }));
@@ -490,6 +494,8 @@ export default function WhatsAppManagement() {
         reminderAdditionalHours: Number(reminderSettings.reminderAdditionalHours),
         reminder24hTemplate: reminderSettings.reminder24hTemplate.trim(),
         reminder2hTemplate: reminderSettings.reminder2hTemplate.trim(),
+        greetingTemplate: reminderSettings.greetingTemplate.trim(),
+        followUpTemplate: reminderSettings.followUpTemplate.trim(),
         reminderTemplateLanguage: reminderSettings.reminderTemplateLanguage.trim(),
         automationsPaused: Boolean(reminderSettings.automationsPaused),
       });
@@ -499,6 +505,8 @@ export default function WhatsAppManagement() {
         reminderAdditionalHours: settings.reminderAdditionalHours ?? current.reminderAdditionalHours,
         reminder24hTemplate: settings.reminder24hTemplate || "",
         reminder2hTemplate: settings.reminder2hTemplate || "",
+        greetingTemplate: settings.greetingTemplate || "",
+        followUpTemplate: settings.followUpTemplate || "",
         reminderTemplateLanguage: settings.reminderTemplateLanguage || "en",
         automationsPaused: Boolean(settings.automationsPaused),
       }));
@@ -759,6 +767,16 @@ export default function WhatsAppManagement() {
                         <span className="wa-field-label">2-hour template</span>
                         <input value={reminderSettings.reminder2hTemplate} onChange={(event) => setReminderSettings((current) => ({ ...current, reminder2hTemplate: event.target.value }))} placeholder="appointment_reminder_2h" />
                         <small>Exact approved template name</small>
+                      </label>
+                      <label>
+                        <span className="wa-field-label">Greeting template</span>
+                        <input value={reminderSettings.greetingTemplate} onChange={(event) => setReminderSettings((current) => ({ ...current, greetingTemplate: event.target.value }))} placeholder="ved_clinic_greeting" />
+                        <small>Sent after a new appointment form submission</small>
+                      </label>
+                      <label>
+                        <span className="wa-field-label">Doctor follow-up template</span>
+                        <input value={reminderSettings.followUpTemplate} onChange={(event) => setReminderSettings((current) => ({ ...current, followUpTemplate: event.target.value }))} placeholder="doctor_follow_up_reminder" />
+                        <small>Sent at 9:00 AM IST on the follow-up date</small>
                       </label>
                     </div>
                   </fieldset>

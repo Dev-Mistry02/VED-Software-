@@ -18,7 +18,7 @@ import {
   createPrescription,
   updatePrescription,
 } from "./prescriptions.controller.js";
-import { listFollowUps, createFollowUp, updateFollowUp } from "./followUps.controller.js";
+import { listFollowUps, createFollowUp, updateFollowUp, retryFollowUpReminder } from "./followUps.controller.js";
 import { listInvoices, createInvoice, addInvoicePayment, refundInvoicePayment } from "./clinicBilling.controller.js";
 import { getClinicSettings, updateClinicSettings } from "./settings.controller.js";
 import { getClinicReport } from "./reports.controller.js";
@@ -106,6 +106,7 @@ router.put("/prescriptions/:prescriptionId", updatePrescription);
 router.get("/follow-ups", listFollowUps);
 router.post("/follow-ups", createFollowUp);
 router.patch("/follow-ups/:followUpId", updateFollowUp);
+router.post("/follow-ups/:followUpId/reminder/retry", retryFollowUpReminder);
 router.get("/billing", listInvoices);
 router.post("/billing", createInvoice);
 router.post("/billing/:invoiceId/payments", addInvoicePayment);

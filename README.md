@@ -100,6 +100,17 @@ Configuration requires environment variables:
 - WhatsApp phone number ID
 - WhatsApp business account ID
 - Webhook verification token
+- WhatsApp OAuth App ID and App Secret
+- The exact OAuth callback URL
+
+Meta Developer Dashboard setup:
+
+1. Open **Meta Developer Dashboard -> My Apps -> App** and enable **WhatsApp**.
+2. Set the app to **Live** for production use. In Development mode, add the clinic user as an Administrator, Developer, or Tester and accept the test invitation.
+3. In **Facebook Login -> Settings -> Valid OAuth Redirect URIs**, add the exact `WHATSAPP_OAUTH_REDIRECT_URI` value.
+4. Use the exact deployed callback URL, for example `https://ved-software-backend.onrender.com/api/whatsapp/oauth/callback`.
+5. Add the `whatsapp_business_management` and `whatsapp_business_messaging` permissions under the app's WhatsApp setup and complete Meta App Review for production users.
+6. Configure `WHATSAPP_APP_ID`, `WHATSAPP_APP_SECRET`, and `WHATSAPP_OAUTH_REDIRECT_URI` in the backend environment, then restart/redeploy the backend.
 
 ## Architecture
 

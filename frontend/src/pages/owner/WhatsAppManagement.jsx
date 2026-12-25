@@ -358,7 +358,7 @@ export default function WhatsAppManagement() {
         : reason === "expired"
           ? "WhatsApp authorization expired. Start the connection again."
           : reason === "provider"
-            ? "Meta rejected the authorization request. Check the app permissions and redirect URI."
+            ? "Meta rejected the authorization request. The Meta app must be active, the redirect URI must match exactly, and the signed-in user must have app or tester access."
             : "WhatsApp authorization could not be completed. Check the Meta app credentials and try again.";
       setError(message);
       toast.error(message);

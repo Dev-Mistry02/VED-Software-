@@ -118,6 +118,13 @@ export async function finishWhatsAppOAuth(request, response) {
   const redirect = new URL("/app/whatsapp", env.frontendOrigin);
   if (request.query.error || !request.query.code || !request.query.state) {
     redirect.searchParams.set("whatsapp", "error");
+    if (request.query.error === "access_denied") {
+      redirect.searchParams.set("reason", "cancelled");
+    } else if (request.query.error) {
+      redirect.searchParams.set("reason", "provider");
+    } else {
+      redirect.searchParams.set("reason", "invalid");
+    }
     return response.redirect(303, redirect.toString());
   }
   try {
@@ -126,8 +133,10 @@ export async function finishWhatsAppOAuth(request, response) {
       state: request.query.state,
     });
     redirect.searchParams.set("whatsapp", "choose");
-  } catch {
+  } catch (error) {
+    console.error("WhatsApp OAuth callback failed:", error.message);
     redirect.searchParams.set("whatsapp", "error");
+    redirect.searchParams.set("reason", error.status === 400 ? "expired" : "exchange");
   }
   return response.redirect(303, redirect.toString());
 }

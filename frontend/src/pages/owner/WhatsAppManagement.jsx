@@ -352,7 +352,14 @@ export default function WhatsAppManagement() {
     } else if (result === "connected") {
       toast.success("WhatsApp Business account connected securely.");
     } else {
-      const message = "WhatsApp authorization was cancelled or could not be completed. Try connecting again.";
+      const reason = searchParams.get("reason");
+      const message = reason === "cancelled"
+        ? "WhatsApp authorization was cancelled. Try connecting again."
+        : reason === "expired"
+          ? "WhatsApp authorization expired. Start the connection again."
+          : reason === "provider"
+            ? "Meta rejected the authorization request. Check the app permissions and redirect URI."
+            : "WhatsApp authorization could not be completed. Check the Meta app credentials and try again.";
       setError(message);
       toast.error(message);
     }

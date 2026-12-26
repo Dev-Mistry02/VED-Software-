@@ -26,6 +26,7 @@ const EMPTY_REQUEST = {
   appointmentType: "consultation",
   preferredDate: "",
   preferredPeriod: "",
+  whatsappOptIn: true,
 };
 
 function localDate(date) {
@@ -215,6 +216,15 @@ export default function PatientSite() {
           </div>
           {requestError && <p className="patient-site-form-message error" role="alert">{requestError}</p>}
           {requestResult && <p className="patient-site-form-message success" role="status">{requestResult}</p>}
+          <label className="patient-site-consent">
+            <input
+              name="whatsappOptIn"
+              type="checkbox"
+              checked={form.whatsappOptIn}
+              onChange={updateForm}
+            />
+            <span>I agree to receive appointment updates on WhatsApp.</span>
+          </label>
           <button className="patient-site-primary-button patient-site-submit" type="submit" disabled={submitting}>{submitting ? "Sending request…" : "Send appointment request"} <ArrowRight size={16} /></button>
         </form>
       </section>

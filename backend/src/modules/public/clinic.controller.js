@@ -35,7 +35,7 @@ function parsePreferredDate(value, timezone) {
   return date;
 }
 
-async function saveRequesterAsPatient(branch, { name, phone, email }) {
+async function saveRequesterAsPatient(branch, { name, phone, email, whatsappOptIn }) {
   const normalizedPhone = phone.replace(/\D/g, "");
   const patientFilter = {
     tenantId: branch.tenantId,
@@ -51,9 +51,9 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
           phone,
           normalizedPhone,
           whatsappNumber: phone,
-          whatsappConsent: true,
-          "communicationPreferences.whatsappOptIn": true,
-          "communicationPreferences.whatsappOptInAt": new Date(),
+          whatsappConsent: whatsappOptIn,
+          "communicationPreferences.whatsappOptIn": whatsappOptIn,
+          "communicationPreferences.whatsappOptInAt": whatsappOptIn ? new Date() : null,
           ...(email ? { email } : {}),
         },
       },
@@ -70,10 +70,10 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
       phone,
       normalizedPhone,
       whatsappNumber: phone,
-      whatsappConsent: true,
+      whatsappConsent: whatsappOptIn,
       communicationPreferences: {
-        whatsappOptIn: true,
-        whatsappOptInAt: new Date(),
+        whatsappOptIn,
+        ...(whatsappOptIn ? { whatsappOptInAt: new Date() } : {}),
         transactionalNotifications: true,
       },
       ...(email ? { email } : {}),
@@ -91,9 +91,9 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
           phone,
           normalizedPhone,
           whatsappNumber: phone,
-          whatsappConsent: true,
-          "communicationPreferences.whatsappOptIn": true,
-          "communicationPreferences.whatsappOptInAt": new Date(),
+          whatsappConsent: whatsappOptIn,
+          "communicationPreferences.whatsappOptIn": whatsappOptIn,
+          "communicationPreferences.whatsappOptInAt": whatsappOptIn ? new Date() : null,
           ...(email ? { email } : {}),
         },
       },
@@ -138,6 +138,7 @@ export async function createPublicAppointmentRequest(request, response, next) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const appointmentType = body.appointmentType;
     const preferredPeriod = body.preferredPeriod || undefined;
+    const whatsappOptIn = body.whatsappOptIn !== false;
 
     if (!name || name.length > 120) invalid("Enter your name (up to 120 characters).");
     const phoneDigits = phone.replace(/\D/g, "");
@@ -148,7 +149,7 @@ export async function createPublicAppointmentRequest(request, response, next) {
 
     const branch = await findPublicBranch();
     const preferredDate = parsePreferredDate(body.preferredDate, branch.timezone);
-    const patientId = await saveRequesterAsPatient(branch, { name, phone, email });
+    const patientId = await saveRequesterAsPatient(branch, { name, phone, email, whatsappOptIn });
     const appointmentRequest = await AppointmentRequest.create({
       tenantId: branch.tenantId,
       branchId: branch._id,

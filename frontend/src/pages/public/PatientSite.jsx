@@ -26,7 +26,6 @@ const EMPTY_REQUEST = {
   appointmentType: "consultation",
   preferredDate: "",
   preferredPeriod: "",
-  contactConsent: false,
 };
 
 function localDate(date) {
@@ -200,7 +199,7 @@ export default function PatientSite() {
         <div className="patient-site-booking-copy">
           <span className="patient-site-eyebrow">WE’RE HERE TO HELP</span>
           <h2>Request an appointment.</h2>
-          <p>Share your contact details and preferred visit time. A VED Clinic team member will contact you to confirm your appointment.</p>
+          <p>Share your WhatsApp number and preferred visit time. VED Clinic can send appointment updates to the number you provide.</p>
           <div className="patient-site-booking-note"><Clock3 size={17} /><span><strong>Not a confirmed booking</strong><small>Your appointment is confirmed only after the clinic contacts you.</small></span></div>
           <p className="patient-site-privacy-note">Please don’t include medical or sensitive health information in this form.</p>
         </div>
@@ -208,13 +207,12 @@ export default function PatientSite() {
           <div className="patient-site-form-heading"><span>APPOINTMENT REQUEST</span><strong>Tell us how to reach you</strong></div>
           <div className="patient-site-form-grid">
             <label>Your name<input name="name" autoComplete="name" maxLength="120" required value={form.name} onChange={updateForm} placeholder="Full name" /></label>
-            <label>Phone number<input name="phone" type="tel" autoComplete="tel" maxLength="25" required value={form.phone} onChange={updateForm} placeholder="Number we can call" /></label>
+            <label>WhatsApp number<input name="phone" type="tel" autoComplete="tel" maxLength="25" required value={form.phone} onChange={updateForm} placeholder="Include country code if outside India" /></label>
             <label className="patient-site-field-wide">Email <span>(optional)</span><input name="email" type="email" autoComplete="email" maxLength="254" value={form.email} onChange={updateForm} placeholder="you@example.com" /></label>
             <label>Visit type<select name="appointmentType" value={form.appointmentType} onChange={updateForm}><option value="consultation">Consultation</option><option value="follow-up">Follow-up</option><option value="check-up">Check-up</option><option value="procedure">Procedure</option><option value="telehealth">Telehealth</option></select></label>
             <label>Preferred date<input name="preferredDate" type="date" min={localDate(new Date())} value={form.preferredDate} onChange={updateForm} /></label>
             <label className="patient-site-field-wide">Preferred time <span>(optional)</span><select name="preferredPeriod" value={form.preferredPeriod} onChange={updateForm}><option value="">No preference</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
           </div>
-          <label className="patient-site-consent"><input name="contactConsent" type="checkbox" required checked={form.contactConsent} onChange={updateForm} /><span>VED Clinic may contact me about this appointment request.</span></label>
           {requestError && <p className="patient-site-form-message error" role="alert">{requestError}</p>}
           {requestResult && <p className="patient-site-form-message success" role="status">{requestResult}</p>}
           <button className="patient-site-primary-button patient-site-submit" type="submit" disabled={submitting}>{submitting ? "Sending request…" : "Send appointment request"} <ArrowRight size={16} /></button>

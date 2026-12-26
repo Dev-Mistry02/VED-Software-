@@ -42,7 +42,24 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
     $or: [{ normalizedPhone }, { phone }],
   };
   const existingPatient = await Patient.findOne(patientFilter).select("_id").lean();
-  if (existingPatient) return existingPatient._id;
+  if (existingPatient) {
+    await Patient.updateOne(
+      { _id: existingPatient._id },
+      {
+        $set: {
+          name,
+          phone,
+          normalizedPhone,
+          whatsappNumber: phone,
+          whatsappConsent: true,
+          "communicationPreferences.whatsappOptIn": true,
+          "communicationPreferences.whatsappOptInAt": new Date(),
+          ...(email ? { email } : {}),
+        },
+      },
+    );
+    return existingPatient._id;
+  }
 
   try {
     const patient = await Patient.create({
@@ -52,6 +69,13 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
       name,
       phone,
       normalizedPhone,
+      whatsappNumber: phone,
+      whatsappConsent: true,
+      communicationPreferences: {
+        whatsappOptIn: true,
+        whatsappOptInAt: new Date(),
+        transactionalNotifications: true,
+      },
       ...(email ? { email } : {}),
     });
     return patient._id;
@@ -59,6 +83,21 @@ async function saveRequesterAsPatient(branch, { name, phone, email }) {
     if (error?.code !== 11000) throw error;
     const patientCreatedConcurrently = await Patient.findOne(patientFilter).select("_id").lean();
     if (!patientCreatedConcurrently) throw error;
+    await Patient.updateOne(
+      { _id: patientCreatedConcurrently._id },
+      {
+        $set: {
+          name,
+          phone,
+          normalizedPhone,
+          whatsappNumber: phone,
+          whatsappConsent: true,
+          "communicationPreferences.whatsappOptIn": true,
+          "communicationPreferences.whatsappOptInAt": new Date(),
+          ...(email ? { email } : {}),
+        },
+      },
+    );
     return patientCreatedConcurrently._id;
   }
 }
@@ -99,7 +138,6 @@ export async function createPublicAppointmentRequest(request, response, next) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const appointmentType = body.appointmentType;
     const preferredPeriod = body.preferredPeriod || undefined;
-    const contactConsent = body.contactConsent === true;
 
     if (!name || name.length > 120) invalid("Enter your name (up to 120 characters).");
     const phoneDigits = phone.replace(/\D/g, "");
@@ -107,7 +145,6 @@ export async function createPublicAppointmentRequest(request, response, next) {
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) invalid("Enter a valid email address.");
     if (!appointmentTypes.has(appointmentType)) invalid("Choose an appointment type.");
     if (preferredPeriod && !preferredPeriods.has(preferredPeriod)) invalid("Choose a valid preferred time.");
-    if (!contactConsent) invalid("Please agree to be contacted about your appointment request.");
 
     const branch = await findPublicBranch();
     const preferredDate = parsePreferredDate(body.preferredDate, branch.timezone);

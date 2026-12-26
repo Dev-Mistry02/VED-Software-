@@ -167,41 +167,8 @@ function oauthConfig() {
   return { redirectUri: redirectUri.toString() };
 }
 
-async function validateWhatsAppApp() {
-  oauthConfig();
-  const url = graphUrl("oauth/access_token", {
-    client_id: env.whatsappAppId,
-    client_secret: env.whatsappAppSecret,
-    grant_type: "client_credentials",
-  });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(url, { redirect: "error", signal: controller.signal });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || typeof result.access_token !== "string") {
-      const code = result?.error?.code ? String(result.error.code) : "";
-      if (code === "190") {
-        failure("The Meta App ID or App Secret is invalid. Update the WhatsApp app credentials.", 503);
-      }
-      if (code === "101" || code === "104") {
-        failure("The Meta app is not active. Activate it or use a valid app in Meta Developer Dashboard.", 503);
-      }
-      failure("Meta could not verify the WhatsApp app. Check the app status and credentials.", 503);
-    }
-  } catch (error) {
-    if (error.status) throw error;
-    failure(error.name === "AbortError"
-      ? "Meta app verification timed out. Try connecting again."
-      : "Unable to reach Meta while verifying the WhatsApp app.", 502);
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 export async function createWhatsAppOAuthUrl(tenantId) {
   const { redirectUri } = oauthConfig();
-  await validateWhatsAppApp();
   const state = randomBytes(32).toString("hex");
   await WhatsAppOAuthSession.create({
     tenantId: new mongoose.Types.ObjectId(tenantId),

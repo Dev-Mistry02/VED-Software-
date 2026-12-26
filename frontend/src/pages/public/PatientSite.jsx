@@ -26,6 +26,7 @@ const EMPTY_REQUEST = {
   appointmentType: "consultation",
   preferredDate: "",
   preferredPeriod: "",
+  contactConsent: true,
   whatsappOptIn: true,
 };
 

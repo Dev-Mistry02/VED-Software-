@@ -31,6 +31,7 @@ export const env = {
   whatsappWebhookVerifyToken: process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim(),
   whatsappAppSecret: process.env.WHATSAPP_APP_SECRET?.trim(),
   whatsappAppId: process.env.WHATSAPP_APP_ID?.trim(),
+  whatsappSystemUserAccessToken: process.env.WHATSAPP_SYSTEM_USER_ACCESS_TOKEN?.trim(),
   whatsappOAuthRedirectUri: process.env.WHATSAPP_OAUTH_REDIRECT_URI?.trim()
     || (process.env.NODE_ENV !== "production"
       ? `http://localhost:${port}/api/whatsapp/oauth/callback`

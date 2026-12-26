@@ -139,6 +139,7 @@ async function graphRequest(path, token, { method = "GET", body, params } = {}) 
 
 function accountToken(account) {
   if (!account) failure("Connect a WhatsApp Business account first.", 409);
+  if (env.whatsappSystemUserAccessToken) return env.whatsappSystemUserAccessToken;
   if (account.status !== "connected" || !account.encryptedAccessToken) {
     failure("The WhatsApp Business account is disconnected. Reconnect it in Settings.", 409);
   }

@@ -136,7 +136,11 @@ export async function finishWhatsAppOAuth(request, response) {
   } catch (error) {
     console.error("WhatsApp OAuth callback failed:", error.message);
     redirect.searchParams.set("whatsapp", "error");
-    redirect.searchParams.set("reason", error.status === 400 ? "expired" : "exchange");
+    if (error.status === 400 && /authorization|expired|invalid/i.test(error.message)) {
+      redirect.searchParams.set("reason", /expired/i.test(error.message) ? "expired" : "exchange");
+    } else {
+      redirect.searchParams.set("reason", "exchange");
+    }
   }
   return response.redirect(303, redirect.toString());
 }

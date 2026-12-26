@@ -198,7 +198,17 @@ async function exchangeOAuthCode(code) {
     const response = await fetch(url, { redirect: "error", signal: controller.signal });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || typeof result.access_token !== "string") {
-      failure("Meta could not complete WhatsApp authorization. Restart the account connection.", 400);
+      const providerError = result?.error || {};
+      console.error("WhatsApp OAuth code exchange failed:", {
+        httpStatus: response.status,
+        code: providerError.code,
+        subcode: providerError.error_subcode,
+        type: providerError.type,
+        message: providerError.message,
+        fbtraceId: providerError.fbtrace_id,
+      });
+      const providerCode = providerError.code ? ` (Meta code ${providerError.code})` : "";
+      failure(`Meta rejected the authorization code${providerCode}. Check the App ID, App Secret, and exact OAuth redirect URI, then reconnect.`, 400);
     }
     return result.access_token;
   } catch (error) {
